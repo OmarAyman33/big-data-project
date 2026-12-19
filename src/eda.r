@@ -20,7 +20,7 @@ str(df)
 df$target <- factor(df$target, levels = c("Dropout", "Enrolled", "Graduate"))
 cols <- c("tomato", "gold", "steelblue")
 
-# 1. check target distribution first
+# check target distribution first
 t_counts <- table(df$target)
 t_pct <- round(t_counts / sum(t_counts) * 100, 1)
 t_counts
@@ -36,7 +36,7 @@ lbls <- paste(lbls, "%", sep = "")
 pie(t_counts, labels = lbls, col = cols, main = "Target Percentages")
 par(mfrow = c(1, 1))
 
-# 2. check distributions of main numeric columns to spot weird values or skewness
+# check distributions of main numeric columns to spot weird values or skewness
 par(mfrow = c(2, 2))
 hist(df$age_at_enrollment, prob = T, col = "lightblue",
      breaks = seq(15, 75, by = 2), xlab = "Age", main = "Age at Enrollment")
@@ -54,7 +54,7 @@ hist(df$curricular_units_2nd_sem_grade, col = "mistyrose",
 par(mfrow = c(1, 1))
 
 
-# 3. age is right-skewed so check outliers before deciding whether to drop them
+# age is right-skewed so check outliers before deciding whether to drop them
 par(mfrow = c(1, 2))
 boxplot(df$age_at_enrollment, col = "lightblue", main = "Age Outliers", ylab = "Age")
 rug(df$age_at_enrollment, side = 2)
@@ -82,7 +82,7 @@ print(densityplot(~ age_at_enrollment, group = target, data = df,
 
 
 
-# 4. histograms showed a big spike at 0 in semester grades, check who gets 0
+# histograms showed a big spike at 0 in semester grades, check who gets 0
 has_grade_s2 <- ifelse(df$curricular_units_2nd_sem_grade == 0, "Zero Grade", "Grade > 0")
 zero_tab <- table(df$target, has_grade_s2)
 zero_pct <- prop.table(zero_tab, margin = 2) * 100
@@ -107,7 +107,7 @@ print(densityplot(~ curricular_units_2nd_sem_grade, group = target, data = activ
                   main = "2nd Sem Grade Density (Excluding 0s)"))
 
 
-# 5. compare academic progress across 1st and 2nd semester
+# compare academic progress across 1st and 2nd semester
 par(mfrow = c(2, 2))
 boxplot(admission_grade ~ target, data = df, col = cols,
         main = "Admission Grade by Outcome", ylab = "Grade (0 - 20)")
@@ -160,7 +160,7 @@ legend("topleft", legend = levels(df$target), col = cols, pch = 16, bty = "n")
 par(mfrow = c(1, 1))
 
 
-# 6. check if financial status explains dropout too
+# check if financial status explains dropout too
 par(mfrow = c(1, 3))
 
 tuition_tab <- table(df$target, df$tuition_fees_up_to_date)
@@ -195,7 +195,7 @@ boxplot(df$curricular_units_2nd_sem_approved ~ tuition_lbl,
         xlab = "Tuition Fees", ylab = "Approved Units")
 
 
-# 7. check demographic factors (gender, attendance time, age groups)
+# check demographic factors (gender, attendance time, age groups)
 age_grp <- cut(df$age_at_enrollment, breaks = c(16, 20, 25, 35, 75),
                labels = c("17-20", "21-25", "26-35", "36+"))
 
@@ -224,7 +224,7 @@ barplot(age_pct, beside = F, col = cols, ylim = c(0, 115),
 par(mfrow = c(1, 1))
 
 
-# 8. check dropout rate across courses (include sample size n so small courses stand out)
+# check dropout rate across courses (include sample size n so small courses stand out)
 course_map <- c(
   "33" = "Biofuel Prod.", "171" = "Animation & Multimedia",
   "8014" = "Social Service (Eve)", "9003" = "Agronomy",
@@ -250,13 +250,13 @@ c_lbls <- paste(names(c_drop), " (n=", c_total[names(c_drop)], ")", sep = "")
 dotchart(c_drop, labels = c_lbls, cex = 0.8, pch = 19, color = "firebrick",
          xlim = c(0, 75), xlab = "Dropout Rate (%)",
          main = "Dropout Rate by Course")
-         
+
 abline(v = 32.1, col = "darkgray", lty = 2, lwd = 2)
 text(34, 2, "Avg 32.1%", adj = 0, col = "darkgray", cex = 0.8)
 
 
 
-# 9. check grouped parent occupations (shows why keeping missing and other mattered)
+# check grouped parent occupations (shows why keeping missing and other mattered)
 m_tab <- table(df$mothers_occupation, df$target)
 m_total <- rowSums(m_tab)
 m_drop <- round(m_tab[, "Dropout"] / m_total * 100, 1)
@@ -290,7 +290,7 @@ text(34, 2, "Avg 32.1%", adj = 0, col = "darkgray", cex = 0.8)
 
 
 
-# 10. check if macro economic columns separate outcomes (decision: very weak effect)
+# check if macro economic columns separate outcomes (decision: very weak effect)
 par(mfrow = c(1, 3))
 boxplot(unemployment_rate ~ target, data = df, col = cols,
         main = "Unemployment Rate", ylab = "%")
@@ -302,7 +302,7 @@ par(mfrow = c(1, 1))
 
 
 
-# 11. check correlations among numeric features before modeling (watch for collinearity)
+# check correlations among numeric features before modeling (watch for collinearity)
 num_cols <- df[, c("age_at_enrollment", "previous_qualification_grade",
                    "admission_grade", "curricular_units_1st_sem_approved",
                    "curricular_units_2nd_sem_approved",
