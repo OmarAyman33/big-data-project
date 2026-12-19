@@ -1,5 +1,6 @@
 df <- read.csv("data/data.csv", sep = ";", na.strings = c("", "NA"),
-               stringsAsFactors = FALSE, check.names = FALSE)
+               stringsAsFactors = FALSE, check.names = FALSE,
+               fileEncoding = "UTF-8-BOM")
 
 head(df)
 dim(df)
@@ -9,7 +10,7 @@ str(df)
 names(df) <- tolower(trimws(names(df)))
 names(df) <- gsub("'", "", names(df))
 names(df) <- gsub("[^a-z0-9]+", "_", names(df))
-names(df) <- gsub("_$", "", names(df))
+names(df) <- gsub("^_|_$", "", names(df))
 names(df)[names(df) == "nacionality"] <- "nationality"
 
 # check how much data is missing in each column before deciding how to handle it
@@ -22,13 +23,14 @@ sum(duplicated(df))
 
 # although there are no explicit null values, 34 is used when a parent's qualification is unknown
 # some qualification codes also refer to the same degree, so we group the equivalent ones together
-# 4 and 43 represent master's degrees, while 5 and 44 represent doctorates
+# 3 and 40 represent bachelor's/1st cycle degrees, 4 and 43 represent master's degrees, while 5 and 44 represent doctorates
 qualification_cols <- c("previous_qualification", "mothers_qualification",
                         "fathers_qualification")
 
 for (col in qualification_cols) {
   df[[col]] <- as.character(df[[col]])
   df[[col]][df[[col]] == "34"] <- "Unknown"
+  df[[col]][df[[col]] %in% c("3", "40")] <- "Degree"
   df[[col]][df[[col]] %in% c("4", "43")] <- "Masters"
   df[[col]][df[[col]] %in% c("5", "44")] <- "Doctorate"
 }
@@ -75,21 +77,33 @@ sum(df$curricular_units_2nd_sem_approved > df$curricular_units_2nd_sem_enrolled)
 
 # check whether the international column tells us the same thing as being non-Portuguese
 table(df$nationality != 1, df$international)
-# we could keep only international to reduce the number of rare categories
-# for now, keep nationality so that we do not lose information about individual countries
-# df$nationality <- NULL  # if enabled, also remove "nationality" from cat_cols
+# since nationality != 1 is identical to international, drop nationality to avoid rare 1-row categories
+df$nationality <- NULL
+
+# group rare categories (< 10 students) into "Other" so train/test splits do not fail on unseen levels
+rare_cols <- c("marital_status", "application_mode", "previous_qualification",
+               "mothers_qualification", "fathers_qualification")
+
+for (col in rare_cols) {
+  df[[col]] <- as.character(df[[col]])
+  counts <- table(df[[col]])
+  rare_vals <- names(counts[counts < 10])
+  df[[col]][df[[col]] %in% rare_vals] <- "Other"
+}
 
 # many categorical features are stored as numbers even though the numbers are just labels
 # convert them into factors so R does not interpret them as numerical measurements
 cat_cols <- c("marital_status", "application_mode", "course",
               "daytime_evening_attendance", "previous_qualification",
-              "nationality", "mothers_qualification", "fathers_qualification",
+              "mothers_qualification", "fathers_qualification",
               "mothers_occupation", "fathers_occupation", "displaced",
               "educational_special_needs", "debtor", "tuition_fees_up_to_date",
               "gender", "scholarship_holder", "international")
 
 for (col in cat_cols) {
-  df[[col]] <- factor(df[[col]])
+  if (!is.factor(df[[col]])) {
+    df[[col]] <- factor(df[[col]])
+  }
 }
 
 # the target contains three classes, so it should also be treated as a factor
@@ -105,3 +119,4 @@ table(df$target)
 head(df)
 str(df)
 write.csv(df, "data/cleaned_data.csv", row.names = FALSE)
+saveRDS(df, "data/cleaned_data.rds")
