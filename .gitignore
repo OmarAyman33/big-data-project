@@ -21,6 +21,7 @@
 # RStudio files
 .Rproj.user/
 
+
 # produced vignettes
 vignettes/*.html
 vignettes/*.pdf
@@ -40,8 +41,7 @@ vignettes/*.pdf
 .Renviron
 .env
 
-# pkgdown site
-docs/
+
 
 # translation temp files
 po/*~
@@ -53,3 +53,7 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+
+
+.lintr
