@@ -36,4 +36,25 @@ barplot(prop.table(schol_tab, margin = 2) * 100, beside = T, col = cols, ylim = 
 
 
 
+# ---------------- Test 2: t-test ----------------
+# question: do graduates have a higher admission grade than dropouts?
+# H0: mean grade of graduates = mean grade of dropouts
+# H1: mean grade of graduates > mean grade of dropouts
+
+grad <- df$admission_grade[df$target == "Graduate"]
+drop <- df$admission_grade[df$target == "Dropout"]
+
+mean(grad)
+mean(drop)
+
+t.test(grad, drop, alternative = "greater")
+
+# p-value < 0.05 -> reject H0
+# graduates had a higher admission grade on average (12.88 vs 12.50)
+
+boxplot(grad, drop, names = c("Graduate", "Dropout"), col = c("steelblue", "tomato"),
+        main = "Admission Grade: Graduate vs Dropout", ylab = "Grade (0 - 20)")
+
+
+
 dev.off()
