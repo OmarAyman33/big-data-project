@@ -1,0 +1,1 @@
+# we will be using the k-means clustering algorithm
