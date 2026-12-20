@@ -84,3 +84,20 @@ head(df)
 str(df)
 write.csv(df, "data/cleaned_data.csv", row.names = FALSE)
 saveRDS(df, "data/cleaned_data.rds")
+
+
+# Drop all 12 post-enrollment semester columns so only enrollment-time features remain
+leak_cols <- grep("^curricular_units_(1st|2nd)_sem_", names(df), value = TRUE)
+df_model <- df[, !(names(df) %in% leak_cols)]
+
+# Check for rare course levels (< 10 rows) and group them into "Other" if any exist
+course_counts <- table(df_model$course)
+if (any(course_counts < 10)) {
+  rare_courses <- names(course_counts[course_counts < 10])
+  df_model$course <- as.character(df_model$course)
+  df_model$course[df_model$course %in% rare_courses] <- "Other"
+  df_model$course <- factor(df_model$course)
+}
+
+dim(df_model)
+saveRDS(df_model, "data/classification_data.rds")
