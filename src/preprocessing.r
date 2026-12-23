@@ -74,7 +74,16 @@ for (col in cat_cols) {
 df$target <- factor(df$target)
 
 # now that the feature types are correct, inspect the numerical values for anything unusual
-num_cols <- names(df)[sapply(df, is.numeric)]
+num_cols <-num_cols <- c("application_order","previous_qualification_grade",
+  "admission_grade","age_at_enrollment",
+  "curricular_units_1st_sem_credited", "curricular_units_1st_sem_enrolled",
+  "curricular_units_1st_sem_evaluations", "curricular_units_1st_sem_approved",
+  "curricular_units_1st_sem_grade", "curricular_units_1st_sem_without_evaluations",
+  "curricular_units_2nd_sem_credited", "curricular_units_2nd_sem_enrolled",
+  "curricular_units_2nd_sem_evaluations", "curricular_units_2nd_sem_approved",
+  "curricular_units_2nd_sem_grade", "curricular_units_2nd_sem_without_evaluations",
+  "unemployment_rate", "inflation_rate", "gdp"
+)
 summary(df[num_cols])
 
 # finally, check how the students are distributed across the three target classes
@@ -85,6 +94,8 @@ str(df)
 write.csv(df, "data/cleaned_data.csv", row.names = FALSE)
 saveRDS(df, "data/cleaned_data.rds")
 
+
+# Classification specific preprocessing
 
 # Drop all 12 post-enrollment semester columns so only enrollment-time features remain
 leak_cols <- grep("^curricular_units_(1st|2nd)_sem_", names(df), value = TRUE)
